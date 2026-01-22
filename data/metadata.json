@@ -1,0 +1,44 @@
+{
+    "name": "COCO 2017 - 25 Class Subset",
+    "source": "Hugging Face - detection-datasets/coco",
+    "num_classes": 25,
+    "total_images": 2500,
+    "images_per_class": 100,
+    "classes": [
+        "car",
+        "truck",
+        "bus",
+        "motorcycle",
+        "bicycle",
+        "airplane",
+        "person",
+        "traffic light",
+        "stop sign",
+        "bench",
+        "dog",
+        "cat",
+        "horse",
+        "bird",
+        "cow",
+        "elephant",
+        "bottle",
+        "cup",
+        "bowl",
+        "pizza",
+        "cake",
+        "chair",
+        "couch",
+        "bed",
+        "potted plant"
+    ],
+    "splits": {
+        "train": 0.7,
+        "validation": 0.15,
+        "test": 0.15
+    },
+    "preprocessing": {
+        "image_size_classification": 224,
+        "image_size_detection": 640,
+        "normalization": "imagenet"
+    }
+}

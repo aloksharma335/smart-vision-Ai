@@ -1,0 +1,46 @@
+# Smart Vision AI Configuration
+
+project:
+  name: "Smart Vision AI"
+  description: "YOLO + Classification Pipeline"
+  version: "1.0.0"
+
+models:
+  detection:
+    name: "yolov8n"
+    path: "models/yolo_v8_smartvision.pt"
+    confidence: 0.3
+  
+  classification:
+    name: "resnet50"
+    num_classes: 25
+    pretrained: true
+    freeze_base: false
+    fine_tune_layers: 20
+
+training:
+  batch_size: 32
+  num_epochs: 50
+  learning_rate: 0.001
+  optimizer: "adam"
+  device: "cuda"
+  val_split: 0.2
+  test_split: 0.1
+
+data:
+  dataset_path: "data/dataset"
+  image_extensions: [".jpg", ".jpeg", ".png"]
+  num_classes: 25
+  class_names: []
+
+inference:
+  confidence_threshold: 0.5
+  max_detections: 10
+  save_visualizations: true
+  output_format: "json"
+
+paths:
+  models: "models"
+  data: "data"
+  outputs: "outputs"
+  logs: "logs"
