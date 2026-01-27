@@ -67,6 +67,21 @@ class ClassificationModel:
         )
         return classifier
 
+    def _safe_load_model(self, model_func, weights_enum):
+        """Safely load model and handle corrupted weight downloads"""
+        try:
+            return model_func(weights=weights_enum.DEFAULT)
+        except RuntimeError as e:
+            if "invalid hash value" in str(e):
+                logger.error(f"Corrupted weights detected for {self.model_name}.")
+                logger.error("Try running: python clear_torch_cache.py")
+                # Fallback to loading without weights if possible, or re-raise
+                raise RuntimeError(
+                    f"Corrupted cache for {self.model_name}. "
+                    "Please run 'python clear_torch_cache.py' to fix this."
+                ) from e
+            raise e
+
 
 class VGG16Model(ClassificationModel):
     """VGG16 Transfer Learning Model"""
@@ -86,7 +101,7 @@ class VGG16Model(ClassificationModel):
     def _build_model(self):
         """Build VGG16 model with custom head"""
         # Load pre-trained VGG16
-        self.model = models.vgg16(weights=models.VGG16_Weights.DEFAULT)
+        self.model = self._safe_load_model(models.vgg16, models.VGG16_Weights)
         
         # Freeze base layers if specified
         if self.freeze_base:
@@ -134,7 +149,7 @@ class ResNet50Model(ClassificationModel):
     def _build_model(self):
         """Build ResNet50 model with fine-tuning"""
         # Load pre-trained ResNet50
-        self.model = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)
+        self.model = self._safe_load_model(models.resnet50, models.ResNet50_Weights)
         
         # Freeze earlier layers, unfreeze last N layers for fine-tuning
         params_list = list(self.model.parameters())
@@ -183,7 +198,7 @@ class MobileNetV2Model(ClassificationModel):
     def _build_model(self):
         """Build MobileNetV2 model"""
         # Load pre-trained MobileNetV2
-        self.model = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.DEFAULT)
+        self.model = self._safe_load_model(models.mobilenet_v2, models.MobileNet_V2_Weights)
         
         # Freeze base layers
         if self.freeze_base:
@@ -239,7 +254,7 @@ class EfficientNetB0Model(ClassificationModel):
             from torchvision.models import efficientnet_b0, EfficientNet_B0_Weights
             
             # Load pre-trained EfficientNetB0
-            self.model = efficientnet_b0(weights=EfficientNet_B0_Weights.DEFAULT)
+            self.model = self._safe_load_model(efficientnet_b0, EfficientNet_B0_Weights)
             
             # Fine-tune upper layers
             if not self.fine_tune:
