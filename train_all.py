@@ -114,11 +114,15 @@ def train_yolo_model(epochs=30):
 
 if __name__ == "__main__":
     # 1. Prepare Data
-    if not Path("data/images").exists():
-        logger.info("Data not found. Running prepare_data.py...")
+    # Check if we have both images and classification data
+    has_images = Path("data/images/train").exists() and any(Path("data/images/train").iterdir())
+    has_class = Path("data/classification/train").exists() and any(Path("data/classification/train").iterdir())
+    
+    if not (has_images and has_class):
+        logger.info("📦 Data incomplete or not found. Running prepare_data.py...")
         prepare_data()
     else:
-        logger.info("Data directory found. Skipping preparation.")
+        logger.info("✅ Full data directory found. Skipping preparation.")
         
     # 2. Train Classification
     # We use small number of epochs for quick verification, user can increase it
